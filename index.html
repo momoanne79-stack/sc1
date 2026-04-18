@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수리나무학원 - 과학 핵심 마스터</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --main-color: #2e7d32; /* 수리나무학원에 어울리는 진녹색 */
+            --sub-color: #4caf50;
+            --bg-color: #f1f8e9;
+            --text-color: #333;
+        }
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        #app-container {
+            background: #fff;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        /* 학원 헤더 디자인 */
+        .academy-header {
+            background: linear-gradient(135deg, var(--main-color), var(--sub-color));
+            color: white;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        .academy-logo {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+        .academy-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+        .academy-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        /* 탭 메뉴 */
+        .tab-menu {
+            display: flex;
+            background: #e8f5e9;
+            border-bottom: 2px solid #c8e6c9;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 15px 0;
+            border: none;
+            background: none;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #757575;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: var(--main-color);
+            border-bottom: 3px solid var(--main-color);
+            background: #fff;
+        }
+        /* 콘텐츠 영역 */
+        .tab-content {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.4s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* 퀴즈 UI */
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: var(--main-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-header {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+        .option-btn {
+            display: block;
+            width: 100%;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #333;
+            word-break: keep-all;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #e8f5e9;
+            border-color: #a5d6a7;
+        }
+        .option-btn.correct {
+            border-color: #2ecc71;
+            background: #eaeded;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .option-btn.wrong {
+            border-color: #e74c3c;
+            background: #fdedec;
+            color: #c0392b;
+        }
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .feedback-area.success { background-color: #eafaf1; border-left: 5px solid #2ecc71; }
+        .feedback-area.error { background-color: #fdedec; border-left: 5px solid #e74c3c; }
+        
+        .action-btn {
+            width: 100%;
+            background: var(--main-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+        }
+        .action-btn:hover { background: #1b5e20; }
+        
+        /* 성적 기록 UI */
+        .record-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .record-table th, .record-table td {
+            border-bottom: 1px solid #eee;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        .record-table th {
+            background: #f1f8e9;
+            color: var(--main-color);
+            font-weight: bold;
+        }
+        .no-record {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 30px 0;
+        }
+        .reset-btn {
+            width: 100%;
+            background: #e0e0e0;
+            color: #555;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        /* 결과 화면 */
+        .result-screen { text-align: center; display: none; }
+        .score-text { font-size: 2.5rem; color: var(--main-color); font-weight: bold; margin: 20px 0; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <div class="academy-header">
+            <div class="academy-logo">🌳</div>
+            <h1 class="academy-name">수리나무학원</h1>
+            <div class="academy-subtitle">중등 과학 (화학 반응 1~30번)</div>
+        </div>
+
+        <div class="tab-menu">
+            <button class="tab-btn active" id="btn-quiz-tab" onclick="switchTab('quiz-tab')">📝 퀴즈 풀기</button>
+            <button class="tab-btn" id="btn-record-tab" onclick="switchTab('record-tab')">📊 성적 기록</button>
+        </div>
+
+        <div id="quiz-tab" class="tab-content active">
+            <div id="result-screen" class="result-screen">
+                <h2>🎉 수고하셨습니다! 🎉</h2>
+                <p>수리나무학원 과학 마스터 완료!</p>
+                <div class="score-text" id="final-score"></div>
+                <button class="action-btn" style="display:block; margin-bottom:10px;" onclick="location.reload()">다시 도전하기</button>
+                <button class="action-btn" style="display:block; background:#7f8c8d;" onclick="switchTab('record-tab')">성적 확인하러 가기</button>
+            </div>
+
+            <div id="quiz-screen">
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                <div class="question-header" id="question-header"></div>
+                <div class="question-text" id="question-text">문제 로딩 중...</div>
+                <ul class="options-list" id="options-list"></ul>
+                <div class="feedback-area" id="feedback-area"></div>
+                <button class="action-btn" id="next-btn" onclick="nextQuestion()">다음 문제로 ➡️</button>
+            </div>
+        </div>
+
+        <div id="record-tab" class="tab-content">
+            <h3 style="margin-top:0; color:#2e7d32;">나의 성적표</h3>
+            <div id="record-container">
+                </div>
+            <button class="reset-btn" onclick="clearRecords()">기록 초기화</button>
+        </div>
+    </div>
+
+    <script>
+        // 수리나무학원 1~30번 문제 데이터
+        const questions = [
+            { q: "물질 고유의 성질은 변하지 않으면서 모양이나 상태가 변하는 현상은?", options: ["물리 변화", "화학 변화", "연소 반응", "화합 반응"], ans: 0, exp: "물리 변화는 성질은 그대로, 모양/상태만 변합니다." },
+            { q: "다음 중 물리 변화의 대표적인 현상이 아닌 것은?", options: ["컵이 깨진다.", "물속에서 잉크가 퍼진다.", "아이스크림이 녹는다.", "양초가 열과 빛을 내며 탄다."], ans: 3, exp: "양초가 타는 것은 화학 변화입니다." },
+            { q: "어떤 물질이 성질이 다른 새로운 물질로 변하는 현상은?", options: ["융해", "기화", "물리 변화", "화학 변화"], ans: 3, exp: "새로운 물질이 되는 것은 화학 변화입니다." },
+            { q: "다음 중 화학 변화가 일어날 때 나타나는 현상이 아닌 것은?", options: ["열과 빛 발생", "앙금 생성", "기체 발생", "용질의 용해"], ans: 3, exp: "용해는 물리 변화입니다." },
+            { q: "물리 변화와 화학 변화를 구분하는 가장 핵심적인 기준은 무엇인가?", options: ["분자의 종류 변화 여부", "물질의 상태 변화 여부", "물질의 모양 변화 여부", "물질의 온도 변화 여부"], ans: 0, exp: "화학 변화는 분자의 종류가 변합니다." },
+            { q: "마그네슘 리본을 구부릴 때 일어나는 변화와 성질 변화로 옳은 것은?", options: ["물리 변화, 성질이 변한다.", "물리 변화, 성질이 변하지 않는다.", "화학 변화, 성질이 변한다.", "화학 변화, 성질이 변하지 않는다."], ans: 1, exp: "모양만 변하는 물리 변화이며 성질은 변하지 않습니다." },
+            { q: "마그네슘 리본을 태우고 남은 재에 묽은 염산을 떨어뜨렸을 때 기체가 발생하지 않는 이유는?", options: ["마그네슘이 기체로 날아갔기 때문에", "마그네슘의 성질이 변하는 화학 변화가 일어났기 때문에", "염산이 물리 변화를 일으켰기 때문에", "마그네슘 원자가 모두 사라졌기 때문에"], ans: 1, exp: "태우면 산화 마그네슘이라는 새로운 물질(화학 변화)이 되기 때문입니다." },
+            { q: "화학 반응식을 나타내는 1단계 방법으로 옳은 것은?", options: ["화살표 왼쪽에는 생성물, 오른쪽에는 반응물을 쓴다.", "화살표 왼쪽에는 반응물, 오른쪽에는 생성물을 쓴다.", "반응물과 생성물을 무조건 더하기(+)로만 연결한다.", "계수를 소수로 나타낸다."], ans: 1, exp: "왼쪽=반응물, 오른쪽=생성물 입니다." },
+            { q: "화학 반응식의 계수를 맞출 때 지켜야 할 규칙은?", options: ["반응 전후 분자의 수가 같도록 맞춘다.", "반응 전후 물질의 부피가 같도록 맞춘다.", "반응 전후 원자의 종류와 수가 같도록 맞춘다.", "계수를 항상 짝수로 맞춘다."], ans: 2, exp: "반응 전후 원자의 종류와 총 개수가 같아야 합니다." },
+            { q: "화학 반응식에서의 계수비와 항상 일치하는 것은? (단, 분자로 이루어진 경우)", options: ["원자의 질량비", "분자 수의 비", "물질의 온도비", "분자의 크기비"], ans: 1, exp: "계수비 = 분자 수의 비 입니다." },
+            { q: "암모니아 생성 화학 반응식 (N₂ + 3H₂ → 2NH₃)에서 알 수 없는 것은?", options: ["반응물과 생성물의 종류", "질소 분자와 수소 분자의 분자 수 비", "반응 전후 원자의 종류와 수", "암모니아 분자의 질량"], ans: 3, exp: "화학 반응식만으로 입자의 실제 질량을 직접 알 수는 없습니다." },
+            { q: "화학 반응이 일어날 때 반응 전후에 물질의 총질량은 변하지 않는다는 법칙은?", options: ["기체 반응 법칙", "일정 성분비 법칙", "질량 보존 법칙", "에너지 보존 법칙"], ans: 2, exp: "질량 보존 법칙입니다." },
+            { q: "화학 반응에서 질량 보존 법칙이 성립하는 까닭은?", options: ["새로운 원자가 생성되기 때문에", "분자의 종류가 변하지 않기 때문에", "원자의 배열은 달라져도 원자의 종류와 수는 변하지 않기 때문에", "에너지가 방출되기 때문에"], ans: 2, exp: "원자의 재배열만 일어날 뿐, 원자의 종류와 개수는 보존되기 때문입니다." },
+            { q: "염화 나트륨 수용액과 질산 은 수용액을 혼합해 흰색 앙금이 생성될 때 반응 전후 총질량은?", options: ["증가한다.", "감소한다.", "변하지 않는다.", "온도에 따라 다르다."], ans: 2, exp: "앙금 생성 반응도 질량은 보존됩니다." },
+            { q: "뚜껑이 열린 용기에서 탄산 칼슘과 묽은 염산을 반응시켰을 때 질량이 작게 측정되는 이유는?", options: ["앙금이 바닥에 가라앉기 때문에", "생성된 이산화 탄소 기체가 공기 중으로 날아가기 때문에", "용기가 열을 흡수하기 때문에", "반응물의 원자가 소멸하기 때문에"], ans: 1, exp: "발생한 기체가 날아가기 때문입니다." },
+            { q: "탄산 칼슘과 묽은 염산을 밀폐된 닫힌 용기에서 반응시켰을 때 질량의 변화는?", options: ["증가한다.", "감소한다.", "일정하다.", "처음엔 감소하다 증가한다."], ans: 2, exp: "닫힌 용기에서는 기체가 날아가지 않아 질량이 일정합니다." },
+            { q: "열린 용기에서 나무를 연소시켰을 때 반응 전보다 질량이 작게 측정되는 이유는?", options: ["산소와 결합하여 무거워지기 때문에", "발생한 기체가 공기 중으로 날아가기 때문에", "재의 밀도가 작기 때문에", "빛에너지가 방출되기 때문에"], ans: 1, exp: "이산화 탄소, 수증기 등이 날아가기 때문입니다." },
+            { q: "열린 용기에서 강철 솜을 연소시켰을 때 반응 전보다 질량이 크게 측정되는 이유는?", options: ["공기 중의 산소와 결합하기 때문에", "철 원자가 분열하기 때문에", "질소 기체를 흡수하기 때문에", "강철 솜의 부피가 커지기 때문에"], ans: 0, exp: "결합한 산소의 질량만큼 증가합니다." },
+            { q: "화합물을 구성하는 성분 원소 사이에는 일정한 질량비가 성립한다는 법칙은?", options: ["질량 보존 법칙", "기체 반응 법칙", "일정 성분비 법칙", "부피 보존 법칙"], ans: 2, exp: "일정 성분비 법칙입니다." },
+            { q: "일정 성분비 법칙이 성립하는 까닭은?", options: ["분자의 질량이 항상 같기 때문에", "원자가 항상 일정한 개수비로 결합하기 때문에", "기체의 부피가 일정하기 때문에", "모든 원자의 크기가 동일하기 때문에"], ans: 1, exp: "화합물은 원자가 일정한 개수비로 결합하기 때문입니다." },
+            { q: "구리와 산소가 반응하여 산화 구리(II)가 생성될 때 구리와 산소의 질량비는?", options: ["1 : 1", "1 : 8", "4 : 1", "8 : 1"], ans: 2, exp: "구리 : 산소 = 4 : 1 입니다." },
+            { q: "수소와 산소가 반응하여 물이 생성될 때 수소와 산소의 질량비는?", options: ["1 : 8", "8 : 1", "2 : 1", "1 : 2"], ans: 0, exp: "수소 : 산소 = 1 : 8 입니다." },
+            { q: "설탕물과 같은 혼합물에서도 일정 성분비 법칙이 성립하는가?", options: ["성립한다. 물질의 종류가 같기 때문이다.", "성립한다. 원자가 일정한 비율로 결합하기 때문이다.", "성립하지 않는다. 섞는 비율이 일정하지 않기 때문이다.", "성립하지 않는다. 질량 보존 법칙이 적용되지 않기 때문이다."], ans: 2, exp: "혼합물은 섞는 비율이 임의적이므로 성립하지 않습니다." },
+            { q: "일정한 온도/압력에서 기체가 반응하여 새로운 기체를 생성할 때 기체 부피 사이의 법칙은?", options: ["질량 보존 법칙", "일정 성분비 법칙", "기체 반응 법칙", "상태 변화 법칙"], ans: 2, exp: "기체 반응 법칙입니다." },
+            { q: "수소와 산소가 반응하여 수증기가 생성될 때 수소, 산소, 수증기의 부피비는?", options: ["1 : 1 : 1", "2 : 1 : 2", "1 : 2 : 1", "2 : 2 : 1"], ans: 1, exp: "2 : 1 : 2 입니다." },
+            { q: "질소와 수소가 반응하여 암모니아가 생성될 때 질소, 수소, 암모니아의 부피비는?", options: ["1 : 3 : 2", "3 : 1 : 2", "1 : 2 : 3", "2 : 3 : 1"], ans: 0, exp: "1 : 3 : 2 입니다." },
+            { q: "화학 반응이 일어날 때 주변으로 에너지를 방출하면 주변 온도는 어떻게 되는가?", options: ["높아진다.", "낮아진다.", "변하지 않는다.", "무작위로 변한다."], ans: 0, exp: "열을 방출하면 주변 온도가 높아집니다 (발열 반응)." },
+            { q: "다음 중 화학 반응이 일어날 때 에너지를 방출하는 예가 아닌 것은?", options: ["나무의 연소", "산화 칼슘과 물의 반응", "염산과 수산화 나트륨 수용액의 반응", "광합성"], ans: 3, exp: "광합성은 에너지를 흡수하는 반응입니다." },
+            { q: "다음 중 화학 반응이 일어날 때 에너지를 흡수하는 흡열 반응의 예는?", options: ["도시가스의 연소", "제설제(염화 칼슘)와 물의 반응", "철 가루와 산소의 반응", "수산화 바륨과 염화 암모늄의 반응"], ans: 3, exp: "수산화 바륨과 염화 암모늄 반응은 주변 열을 빼앗는 흡열 반응입니다." },
+            { q: "추운 겨울에 사용하는 손난로 속 철 가루는 어떤 원리를 활용한 것인가?", options: ["물이 반응할 때 흡수하는 원리", "산소가 반응할 때 방출하는 원리", "상태 변화 에너지를 방출하는 원리", "이산화 탄소가 반응하는 원리"], ans: 1, exp: "철이 산화되면서 에너지를 방출하는 발열 반응입니다." }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // 탭 전환 함수
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            if(tabId === 'quiz-tab') {
+                document.getElementById('btn-quiz-tab').classList.add('active');
+            } else if (tabId === 'record-tab') {
+                document.getElementById('btn-record-tab').classList.add('active');
+                renderRecords(); // 기록 탭 열 때마다 테이블 업데이트
+            }
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            const q = questions[currentQuestionIndex];
+            
+            document.getElementById('question-header').innerText = `수리나무 문제 ${currentQuestionIndex + 1} / ${questions.length}`;
+            document.getElementById('progress-fill').style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = `${index + 1}. ${opt}`;
+                btn.onclick = () => selectOption(index, btn);
+                optionsList.appendChild(btn);
+            });
+
+            document.getElementById('feedback-area').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = questions[currentQuestionIndex];
+            const optionsList = document.getElementById('options-list').children;
+            const feedbackArea = document.getElementById('feedback-area');
+            const nextBtn = document.getElementById('next-btn');
+
+            for (let i = 0; i < optionsList.length; i++) {
+                optionsList[i].disabled = true;
+                if (i === q.ans) {
+                    optionsList[i].classList.add('correct');
+                }
+            }
+
+            if (selectedIndex === q.ans) {
+                score++;
+                btnElement.classList.add('correct');
+                feedbackArea.className = 'feedback-area success';
+                feedbackArea.innerHTML = `<strong>🌳 정답입니다!</strong><br><br>${q.exp}`;
+                
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#4caf50', '#81c784', '#c8e6c9', '#fbc02d']
+                });
+            } else {
+                btnElement.classList.add('wrong');
+                feedbackArea.className = 'feedback-area error';
+                feedbackArea.innerHTML = `<strong>🍂 오답입니다. (정답: ${q.ans + 1}번)</strong><br><br>${q.exp}`;
+            }
+
+            feedbackArea.style.display = 'block';
+            nextBtn.style.display = 'block';
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerText = "수리나무 성적 제출 및 결과 보기 🏆";
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('progress-fill').style.width = '100%';
+            
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.style.display = 'block';
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}점`;
+            
+            // LocalStorage에 성적 저장
+            saveRecord(score, questions.length);
+
+            // 만점 축하
+            if(score === questions.length) {
+                var duration = 3 * 1000;
+                var animationEnd = Date.now() + duration;
+                var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+                var interval = setInterval(function() {
+                    var timeLeft = animationEnd - Date.now();
+                    if (timeLeft <= 0) { return clearInterval(interval); }
+                    var particleCount = 50 * (timeLeft / duration);
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+                }, 250);
+            }
+        }
+
+        // --- 기록 관리 로직 ---
+        function saveRecord(finalScore, totalQuestions) {
+            let records = JSON.parse(localStorage.getItem('surinamu_records')) || [];
+            
+            // 날짜 포맷 (예: 2026. 4. 18. 오후 4:50)
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ko-KR') + ' ' + now.toLocaleTimeString('ko-KR', {hour: '2-digit', minute:'2-digit'});
+            
+            records.unshift({ date: dateStr, score: `${finalScore} / ${totalQuestions}` }); // 최신 기록을 맨 위에
+            localStorage.setItem('surinamu_records', JSON.stringify(records));
+        }
+
+        function renderRecords() {
+            const recordContainer = document.getElementById('record-container');
+            let records = JSON.parse(localStorage.getItem('surinamu_records')) || [];
+            
+            if (records.length === 0) {
+                recordContainer.innerHTML = '<div class="no-record">아직 응시 기록이 없습니다. <br>퀴즈를 먼저 풀어보세요!</div>';
+                return;
+            }
+
+            let html = '<table class="record-table"><tr><th>응시 날짜</th><th>점수</th></tr>';
+            records.forEach(rec => {
+                html += `<tr><td>${rec.date}</td><td><strong>${rec.score}</strong></td></tr>`;
+            });
+            html += '</table>';
+            
+            recordContainer.innerHTML = html;
+        }
+
+        function clearRecords() {
+            if(confirm('정말 모든 성적 기록을 초기화하시겠습니까?')) {
+                localStorage.removeItem('surinamu_records');
+                renderRecords();
+            }
+        }
+
+        window.onload = function() {
+            loadQuestion();
+            renderRecords();
+        };
+    </script>
+</body>
+</html>
